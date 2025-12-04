@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GCSE Maths (Eduqas‑style) Foundation – Non‑Calculator Diagnostic (15Q / 60 marks)</title>
+<style>
+  :root{
+    --ink:#1f2937; --muted:#6b7280; --accent:#2563eb; --bg:#ffffff; --panel:#f8fafc;
+    --success:#0a7d45; --error:#b91c1c; --border:#e5e7eb; --tabh:52px;
+
+    /* =========================
+       Q15 EXPONENT BOX OFFSET
+       -------------------------
+       Adjust the left offset of the small ‘n’ exponent input boxes
+       used in standard-form answers (Q15a and Q15c). Smaller = further
+       left; larger = further right.
+       ========================= */
+    --exp-left: 2px;
+
+    /* Mark cell colour scheme */
+    --redbg:#fee2e2; --redfg:#991b1b;
+    --orbg:#ffedd5; --orfg:#9a3412;
+    --grbg:#dcfce7; --grfg:#065f46;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);}
+  .bar{display:flex;gap:.5rem;align-items:center;overflow:auto hidden;white-space:nowrap;height:var(--tabh);padding:.5rem .75rem;}
+  .bar button{appearance:none;border:1px solid var(--border);background:#fff;color:var(--ink);
+    border-radius:999px;padding:.4rem .9rem;cursor:pointer;font-weight:600;transition:.15s;flex:0 0 auto;}
+  .bar button:hover{border-color:#c7d2fe}
+  .bar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:980px;margin:1rem auto;padding:0 1rem 5rem}
+  section.page{display:none;animation:fade .15s ease-out}
+  section.page.active{display:block}
+  @keyframes fade{from{opacity:.45;transform:translateY(-2px)}to{opacity:1;transform:none}}
+  h2{font-size:1.25rem;margin:1.2rem 0 .45rem}
+  h3{font-size:1.05rem;margin:.9rem 0 .35rem}
+  .grid{display:grid;gap:1rem}
+  .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--border);padding:.45rem .5rem;text-align:left;vertical-align:middle}
+  th{background:#f3f4f6}
+  .flex{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .align-right{display:flex;justify-content:flex-end}
+  .qpanel{border:1px solid var(--border);border-radius:.7rem;overflow:hidden;margin-top:.75rem}
+  .qhead{padding:.75rem .9rem;border-bottom:1px solid var(--border);background:#fbfdff}
+  .qbody{padding:1rem .9rem}
+  .badge{display:inline-block;padding:.05rem .45rem;border:1px solid var(--border);border-radius:6px;background:#eef2ff}
+  .marktag{color:#374151}
+  .muted{color:var(--muted)}
+  .score{font-weight:700;margin-left:.5rem}
+  .result.ok{color:var(--success)} .result.no{color:var(--error)}
+  .svgwrap{display:flex;justify-content:center;align-items:center;margin:.6rem 0}
+  svg{max-width:100%;height:auto}
+  svg text{user-select:none}
+
+  /* fraction inputs (horizontal bar ~25% shorter from the right, left‑aligned) */
+  .frac{
+    --w:56px; --bar:2px;
+    display:inline-grid;
+    grid-template-rows: 1fr var(--bar) 1fr;
+    align-items:stretch; justify-items:stretch;
+    row-gap:0; column-gap:0;
+    margin:0 .25rem; vertical-align:middle;
+  }
+  .frac input{
+    width:var(--w); height:30px; line-height:1;
+    text-align:center; border:1px solid var(--border);
+    border-radius:.35rem; padding:.15rem .2rem; box-sizing:border-box;
+  }
+  .frac .bar{
+    width:75%;
+    height:0;
+    border-top:2px solid #111;
+    margin:0;
+    justify-self:start;
+  }
+
+  /* static fraction display for draggable cards (shorter bar too) */
+  .fdisp{display:inline-grid;grid-template-rows:1fr 2px 1fr;align-items:stretch;justify-items:stretch}
+  .fdisp .n,.fdisp .d{min-width:22px;padding:0 .25rem;text-align:center}
+  .fdisp .hbar{width:75%;height:0;border-top:2px solid #111;justify-self:start}
+
+  /* Draggable sort row */
+  .dragsort{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.25rem}
+  .fcard{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;
+    padding:.35rem .5rem;border:1px solid var(--border);border-radius:.5rem;background:#fff;cursor:grab;user-select:none}
+  .fcard:focus{outline:2px solid #c7d2fe;outline-offset:2px}
+  .fcard.dragging{opacity:.6}
+
+  /* inline MathML sizing */
+  math{font-size:1em}
+
+  /* Standard form answer widget */
+  .stdform{display:inline-flex;align-items:flex-end;gap:.25rem}
+  .stdform input[type="text"]{width:70px;text-align:center;border:1px solid var(--border);border-radius:.35rem;padding:.25rem .25rem}
+  .stdform .ten{display:inline-block;margin:0 .15rem}
+  .stdform .expbox{position:relative;display:inline-block}
+  .stdform .expbox input{
+    width:34px;text-align:center;border:1px solid var(--border);border-radius:.35rem;
+    padding:.1rem .15rem;font-size:.85em;position:absolute;left:var(--exp-left);bottom:1.45em;
+  }
+  .stdform .expbox .phantom{visibility:hidden}
+
+  /* helper card */
+  .helper{font-size:.9rem;color:#374151;background:#f1f5f9;border:1px solid #e2e8f0;padding:.5rem .6rem;border-radius:.5rem}
+
+  /* Q6 helper dots */
+  .helperdot{fill:#9ca3af;stroke:#6b7280;stroke-width:.6;cursor:grab}
+  .helperdot:active{cursor:grabbing}
+
+  /* Q15: increase gaps between parts */
+  .q15gap{margin-top:1.8rem}
+
+  /* Student number modal */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);z-index:1000}
+  .modal .panel{width:min(520px,90vw);background:#fff;border:1px solid var(--border);border-radius:.7rem;padding:1rem}
+  .modal .panel h3{margin-top:0}
+  .modal .panel .row{display:flex;gap:.5rem;align-items:center}
+  .modal input{flex:1;padding:.5rem;border:1px solid var(--border);border-radius:.4rem}
+
+  /* Breakdown mark cell colours */
+  .markcell{font-weight:700}
+  .mark-red{background:var(--redbg);color:var(--redfg)}
+  .mark-orange{background:var(--orbg);color:var(--orfg)}
+  .mark-green{background:var(--grbg);color:var(--grfg)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar" id="tabbar" role="tablist" aria-label="Quick navigation">
+    <!-- Question tabs ONLY -->
+    <button class="active" data-target="q1" role="tab" aria-selected="true">Q1</button><button data-target="q2" role="tab">Q2</button><button data-target="q3" role="tab">Q3</button>
+    <button data-target="q4" role="tab">Q4</button><button data-target="q5" role="tab">Q5</button><button data-target="q6" role="tab">Q6</button>
+    <button data-target="q7" role="tab">Q7</button><button data-target="q8" role="tab">Q8</button><button data-target="q9" role="tab">Q9</button>
+    <button data-target="q10" role="tab">Q10</button><button data-target="q11" role="tab">Q11</button><button data-target="q12" role="tab">Q12</button>
+    <button data-target="q13" role="tab">Q13</button><button data-target="q14" role="tab">Q14</button><button data-target="q15" role="tab">Q15</button>
+    <button data-target="results" role="tab">Results</button>
+  </div>
+</header>
+
+<main>
+  <!-- =================== QUESTIONS =================== -->
+
+  <!-- Q1 FRACTIONS TO % + SIMPLIFY -->
+  <section id="q1" class="page active" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead">
+        <div class="flex"><h3>Q1. Number — Fractions to percent &amp; simplify <span class="marktag">[3 marks]</span></h3><span class="badge">Non‑calc</span></div>
+        <div class="align-right"><span id="q1res" class="score"></span></div>
+      </div>
+      <div class="qbody">
+        <p><b>(a)</b> Write 
+          <math display="inline"><mfrac><mn>3</mn><mn>5</mn></mfrac></math> 
+          as a percentage. → <input id="q1a" size="5"/> %</p>
+
+        <p><b>(b)</b> Simplify 
+          <math display="inline"><mfrac><mn>12</mn><mn>20</mn></mfrac></math> 
+          to its lowest terms. Answer as a fraction:
+          <span class="frac" data-id="q1b"><input id="q1b_n" inputmode="numeric"/><span class="bar"></span><input id="q1b_d" inputmode="numeric"/></span>
+        </p>
+
+        <p><b>(c)</b> Order from smallest to largest by dragging the cards:</p>
+        <div id="q1c_list" class="dragsort" aria-label="Drag to order the fractions from smallest to largest">
+          <div class="fcard" draggable="true" data-frac="2/3" aria-grabbed="false">
+            <span class="fdisp"><span class="n">2</span><span class="hbar"></span><span class="d">3</span></span>
+          </div>
+          <div class="fcard" draggable="true" data-frac="5/8" aria-grabbed="false">
+            <span class="fdisp"><span class="n">5</span><span class="hbar"></span><span class="d">8</span></span>
+          </div>
+          <div class="fcard" draggable="true" data-frac="3/4" aria-grabbed="false">
+            <span class="fdisp"><span class="n">3</span><span class="hbar"></span><span class="d">4</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q2 FRACTION ARITHMETIC -->
+  <section id="q2" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q2. Number — Work out, giving answers in simplest form <span class="marktag">[4 marks]</span></h3><span class="badge">Non‑calc</span></div><div class="align-right"><span id="q2res" class="score"></span></div></div>
+      <div class="qbody">
+        <p><b>(a)</b> 
+          <math display="inline"><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>6</mn></mfrac></math>
+          = <span class="frac"><input id="q2a_n" inputmode="numeric"/><span class="bar"></span><input id="q2a_d" inputmode="numeric"/></span>
+        </p>
+        <p><b>(b)</b> 
+          <math display="inline"><mfrac><mn>7</mn><mn>10</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>5</mn></mfrac></math>
+          = <span class="frac"><input id="q2b_n" inputmode="numeric"/><span class="bar"></span><input id="q2b_d" inputmode="numeric"/></span>
+        </p>
+        <p><b>(c)</b> 
+          <math display="inline"><mfrac><mn>3</mn><mn>8</mn></mfrac><mo>×</mo><mfrac><mn>4</mn><mn>9</mn></mfrac></math>
+          = <span class="frac"><input id="q2c_n" inputmode="numeric"/><span class="bar"></span><input id="q2c_d" inputmode="numeric"/></span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q3 RATIO SHARE (whole-number answers) -->
+  <section id="q3" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q3. Ratio — Share using given part/total <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q3res" class="score"></span></div></div>
+      <div class="qbody">
+        <p>£100 is shared between <b>A</b> and <b>B</b> in the ratio <b>3 : 2</b>.</p>
+        <p><b>(a)</b> B receives £ <input id="q3a" size="6"/></p>
+        <p><b>(b)</b> A gives <b>15%</b> of his share to charity. Amount given £ <input id="q3b" size="6"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q4 ANGLES (labels kept at your adjusted positions + clear tweak comments) -->
+  <section id="q4" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q4. Geometry — Angle facts (straight line &amp; around a point) <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q4res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="svgwrap">
+          <svg viewBox="0 0 640 190" width="640" height="190" aria-hidden="true">
+            <!-- Left: straight line at A -->
+            <line x1="40" y1="120" x2="300" y2="120" stroke="#111827" stroke-width="3"/>
+            <line x1="150" y1="120" x2="95" y2="65" stroke="#111827" stroke-width="3"/>
+            <!-- arc to show the 52° angle -->
+            <path d="M136 104 A26 26 0 0 1 176 120" fill="none" stroke="#6b7280" stroke-width="2"/>
+
+            <!-- ==========================================
+                 Q4 LABEL ADJUST – 52°
+                 Move the 52° label by changing x/y here.
+                 Current (more left, slightly lower): x=108, y=106
+                 ========================================== -->
+            <text x="108" y="112" font-size="14">52°</text>
+
+            <!-- y label -->
+            <text x="170" y="100" font-size="14" font-weight="700">y</text>
+            <text x="145" y="140" font-size="12">A</text>
+
+            <!-- Right: angles around a point O -->
+            <circle cx="470" cy="110" r="60" fill="none" stroke="#9ca3af" stroke-dasharray="4 4"/>
+            <circle cx="470" cy="110" r="2.4" fill="#111"/>
+            <line x1="470" y1="110" x2="600" y2="110" stroke="#111827" stroke-width="3"/>
+            <line x1="470" y1="110" x2="400" y2="50" stroke="#111827" stroke-width="3"/>
+
+            <!-- ==========================================
+                 Q4 LABEL ADJUST – x
+                 Move the x label by changing x/y here.
+                 Current: x=458, y=95
+                 ========================================== -->
+            <text x="458" y="135" font-size="14" font-weight="700">x</text>
+
+            <!-- ==========================================
+                 Q4 LABEL ADJUST – 120°
+                 Move the 120° label by changing x/y here.
+                 Placed down on the circle near the bottom,
+                 and a bit further left. Current: x=480, y=170
+                 ========================================== -->
+            <text x="460" y="100" font-size="14">120°</text>
+          </svg>
+        </div>
+        <p><b>(a)</b> AB is a straight line. At A, one angle is 52°. Find <b>y</b>.</p>
+        <p><b>(b)</b> About point O, the angle between the rays is 120°. Find the remaining angle <b>x</b> around the point.</p>
+        <p>y = <input id="q4a" size="4"/> ° &nbsp; &nbsp; x = <input id="q4b" size="4"/> °</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q5 MIDPOINT (dot starts at (-5,5); segment midpoint not on axes) -->
+  <section id="q5" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q5. Coordinates — Midpoint on a grid <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q5res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="helper">Points A and B are fixed and joined. Drag the purple dot to mark the midpoint. Then type its coordinates.</div>
+        <div class="svgwrap">
+          <svg id="q5svg" viewBox="-120 -120 240 240" width="360" height="360" style="border:1px solid #e5e7eb;background:#fff">
+            <defs>
+              <pattern id="g5" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0 L0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect x="-120" y="-120" width="240" height="240" fill="url(#g5)"/>
+            <line x1="-120" y1="0" x2="120" y2="0" stroke="#334155"/>
+            <line x1="0" y1="-120" x2="0" y2="120" stroke="#334155"/>
+
+            <!-- Segment AB: A(-5,1), B(1,5) ⇒ midpoint (-2,3) -->
+            <line x1="-100" y1="-20" x2="20" y2="-100" stroke="#111827" stroke-width="2"/>
+            <circle cx="-100" cy="-20" r="3.5" fill="#111827"/><text x="-120" y="-26" font-size="10">A(-5,1)</text>
+            <circle cx="20" cy="-100" r="3.5" fill="#111827"/><text x="2" y="-108" font-size="10">B(1,5)</text>
+
+            <!-- Draggable midpoint marker: starts at (-5,5) -->
+            <circle id="q5dot" cx="-100" cy="-100" r="4.2" fill="#7c3aed" stroke="#4c1d95" stroke-width=".8" cursor="grab"></circle>
+          </svg>
+        </div>
+        <p>Midpoint M = ( <input id="q5x" size="4"/> , <input id="q5y" size="4"/> )</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q6 REFLECTION (triangle moved 1 square left; reflect about x = 1) -->
+  <section id="q6" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q6. Transformations — Reflect triangle T about a movable vertical line <span class="marktag">[5 marks]</span></h3></div><div class="align-right"><span id="q6res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="helper">Drag the black endpoints to move the vertical mirror line. Give the coordinates of the reflected triangle <b>T'</b> when the mirror line is at <b>x = 1</b>.</div>
+        <div class="svgwrap">
+          <svg id="q6svg" viewBox="-140 -140 280 280" width="380" height="380" style="border:1px solid #e5e7eb;background:#fff">
+            <defs>
+              <pattern id="g6" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0 L0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect x="-140" y="-140" width="280" height="280" fill="url(#g6)"/>
+            <line x1="-140" y1="0" x2="140" y2="0" stroke="#334155"/>
+            <line x1="0" y1="-140" x2="0" y2="140" stroke="#334155"/>
+            <!-- Triangle T moved one square (20px) left: units (-5,1),(-3,4),(-1,1) -->
+            <polygon id="tTri" points="-100,-20 -60,-80 -20,-20" fill="#e2e8f0" stroke="#475569"/>
+            <text x="-114" y="-28" font-size="12">T</text>
+            <!-- vertical mirror line x = k (initial x = -6 ⇒ -120px)  -->
+            <line id="mirror" x1="-120" y1="-120" x2="-120" y2="120" stroke="#111827" stroke-width="2"/>
+            <circle id="mTop" cx="-120" cy="-120" r="4" fill="#111827" cursor="ns-resize"/>
+            <circle id="mBot" cx="-120" cy="120" r="4" fill="#111827" cursor="ns-resize"/>
+            <!-- draggable helper points -->
+            <g id="helpers">
+              <circle class="helperdot" cx="-120" cy="120" r="3.6"></circle>
+              <circle class="helperdot" cx="-104" cy="120" r="3.6"></circle>
+              <circle class="helperdot" cx="-88"  cy="120" r="3.6"></circle>
+            </g>
+          </svg>
+        </div>
+        <p>Coordinates of T' (when line is at x = 1): 
+          <input id="q6a" size="12" placeholder="( , )"/> ,
+          <input id="q6b" size="12" placeholder="( , )"/> ,
+          <input id="q6c" size="12" placeholder="( , )"/>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q7 SIMPLIFY & SUBSTITUTE -->
+  <section id="q7" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q7. Algebra — Simplify &amp; substitute <span class="marktag">[3 marks]</span></h3></div><div class="align-right"><span id="q7res" class="score"></span></div></div>
+      <div class="qbody">
+        <p><b>(a)</b> Simplify: 5y − 3 + 2y + 9 = <input id="q7a" size="10"/></p>
+        <p><b>(b)</b> Find 2p − 5q when p = 3 and q = −2 → <input id="q7b" size="8"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q8 SOLVE LINEAR -->
+  <section id="q8" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q8. Algebra — Solve linear equation <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q8res" class="score"></span></div></div>
+      <div class="qbody">
+        <p>Solve: 3(2x − 1) + 7 = 5x + 10</p>
+        <p>x = <input id="q8a" size="6"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q9 RECTANGLE (order reversed: perimeter, area, then x) -->
+  <section id="q9" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q9. Geometry/Algebra — Rectangle with algebraic length <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q9res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="svgwrap">
+          <svg viewBox="0 0 520 220" width="520" height="220">
+            <rect x="40" y="30" width="440" height="160" fill="#eef2ff" stroke="#475569" stroke-width="2"/>
+            <text x="250" y="22" font-size="14">Length = 2x + 3 (cm)</text>
+            <text x="10" y="120" font-size="14" transform="rotate(-90 10,120)">Width = 5 cm</text>
+          </svg>
+        </div>
+        <p><b>(a)</b> Write an expression for the <b>perimeter</b>. → <input id="q9a" size="18"/></p>
+        <p><b>(b)</b> Write an expression for the <b>area</b>. → <input id="q9b" size="18"/></p>
+        <p><b>(c)</b> If the <b>area</b> is <b>135 cm²</b>, find <b>x</b>. → x = <input id="q9c" size="6"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q10 CONVERSION GRAPH (darker minor+major grid; aligned; adjustable minor-grid vertical shift) -->
+  <section id="q10" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q10. Measures — Conversion graph (km ↔ miles) in context <span class="marktag">[5 marks]</span></h3></div><div class="align-right"><span id="q10res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="svgwrap">
+          <!-- Minor grid step = 8px (5 per major). Pattern is aligned to plot-area origin (70,80). -->
+          <svg viewBox="0 0 600 360" width="900" height="540" aria-hidden="true">
+            <defs>
+              <!-- ==========================================
+                   Q10 MINOR GRID VERTICAL OFFSET
+                   To nudge the small (light) grid up/down, change the second
+                   value in translate(70, 82). Bigger number = shift DOWN.
+                   ========================================== -->
+              <pattern id="fine" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="translate(70 82)">
+                <path d="M8 0 L0 0 0 8" fill="none" stroke="#94a3b8" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <!-- plot area -->
+            <rect x="70" y="80" width="480" height="220" fill="url(#fine)"/>
+            <!-- ==========================================
+                 Q10 MAJOR-GRID ALIGNMENT
+                 Thicker grid (majors) should sit exactly on every 5th minor.
+                 If you ever need to nudge alignment, tweak the translate(dx,dy)
+                 below (e.g., translate(0,-1) moves majors 1px up).
+                 ========================================== -->
+            <g id="majorGrid" transform="translate(0,-1)" stroke="#374151" stroke-width="1.6">
+              <!-- vertical majors at 5,10,...,60 miles (x = 110..550) -->
+              <path d="M110 80 V300 M150 80 V300 M190 80 V300 M230 80 V300 M270 80 V300 M310 80 V300 M350 80 V300 M390 80 V300 M430 80 V300 M470 80 V300 M510 80 V300 M550 80 V300"/>
+              <!-- horizontal majors at 10,20,30,40,50 km (y = 260..100) -->
+              <path d="M70 260 H550 M70 220 H550 M70 180 H550 M70 140 H550 M70 100 H550"/>
+            </g>
+            <!-- axes -->
+            <line x1="70" y1="300" x2="550" y2="300" stroke="#111827" stroke-width="2"/>
+            <line x1="70" y1="80" x2="70" y2="300" stroke="#111827" stroke-width="2"/>
+            <!-- labels -->
+            <text x="300" y="332" font-size="13">Miles</text>
+            <text x="24" y="190" font-size="13" transform="rotate(-90 24,190)">Kilometres (km)</text>
+            <!-- tick labels -->
+            <g font-size="12" fill="#111827">
+              <text x="65" y="315">0</text><text x="100" y="315">5</text><text x="138" y="315">10</text><text x="178" y="315">15</text>
+              <text x="218" y="315">20</text><text x="258" y="315">25</text><text x="298" y="315">30</text><text x="338" y="315">35</text>
+              <text x="378" y="315">40</text><text x="418" y="315">45</text><text x="458" y="315">50</text><text x="498" y="315">55</text><text x="538" y="315">60</text>
+              <text x="50" y="304">0</text><text x="48" y="264">10</text><text x="48" y="224">20</text><text x="48" y="184">30</text><text x="48" y="144">40</text><text x="48" y="104">50</text>
+            </g>
+            <!-- conversion line (styling only; marking uses your rules below) -->
+            <line x1="70" y1="300" x2="550" y2="100" stroke="#3b82f6" stroke-width="2"/>
+          </svg>
+        </div>
+        <p><b>Context:</b> In a charity run, <b>Alex</b> runs 28 km and <b>Blake</b> runs 15 miles.</p>
+        <p><b>(a)</b> Using the graph, who ran further? <select id="q10a"><option value=""></option><option>Alex</option><option>Blake</option></select></p>
+        <p><b>(b)</b> Convert 36 miles to kilometres (use the graph). → <input id="q10b" size="6"/> km</p>
+        <p><b>(c)</b> Convert 16 kilometres to miles (use the graph). → <input id="q10c" size="6"/> miles</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q11 PICTOGRAM (key simplified) -->
+  <section id="q11" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q11. Statistics — Pictogram interpretation <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q11res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="muted">Key: ● = 4 animals</div>
+        <table>
+          <thead><tr><th>Animal</th><th>Pictogram</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Cats</td>
+              <td>
+                <!-- 9 animals = 2 full + quarter -->
+                <svg width="160" height="24" viewBox="0 0 160 24" aria-hidden="true">
+                  <defs>
+                    <clipPath id="qtr"><rect x="0" y="10" width="10" height="10"/></clipPath>
+                  </defs>
+                  <g transform="translate(0,2)">
+                    <g transform="translate(0,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                    <g transform="translate(30,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                    <g transform="translate(60,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#fff"/><circle cx="10" cy="10" r="10" fill="#111" clip-path="url(#qtr)"/></g>
+                  </g>
+                </svg>
+              </td>
+            </tr>
+            <tr>
+              <td>Dogs</td>
+              <td>
+                <!-- 12 animals = 3 full -->
+                <svg width="160" height="24" viewBox="0 0 160 24" aria-hidden="true">
+                  <g transform="translate(0,2)">
+                    <g transform="translate(0,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                    <g transform="translate(30,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                    <g transform="translate(60,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                  </g>
+                </svg>
+              </td>
+            </tr>
+            <tr>
+              <td>Rabbits</td>
+              <td>
+                <!-- 7 animals = 1 full + half + quarter -->
+                <svg width="200" height="24" viewBox="0 0 200 24" aria-hidden="true">
+                  <defs>
+                    <clipPath id="half2"><rect x="0" y="0" width="10" height="20"/></clipPath>
+                    <clipPath id="qtr2"><rect x="0" y="10" width="10" height="10"/></clipPath>
+                  </defs>
+                  <g transform="translate(0,2)">
+                    <g transform="translate(0,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                    <g transform="translate(30,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#fff"/><circle cx="10" cy="10" r="10" fill="#111" clip-path="url(#half2)"/></g>
+                    <g transform="translate(60,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#fff"/><circle cx="10" cy="10" r="10" fill="#111" clip-path="url(#qtr2)"/></g>
+                  </g>
+                </svg>
+              </td>
+            </tr>
+            <tr>
+              <td>Hamsters</td>
+              <td>
+                <!-- 5 animals = 1 full + quarter -->
+                <svg width="160" height="24" viewBox="0 0 160 24" aria-hidden="true">
+                  <defs>
+                    <clipPath id="qtr3"><rect x="0" y="10" width="10" height="10"/></clipPath>
+                  </defs>
+                  <g transform="translate(0,2)">
+                    <g transform="translate(0,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#111"/></g>
+                    <g transform="translate(30,0)"><circle cx="10" cy="10" r="10" stroke="#111" fill="#fff"/><circle cx="10" cy="10" r="10" fill="#111" clip-path="url(#qtr3)"/></g>
+                  </g>
+                </svg>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p><b>(a)</b> How many <i>cats</i> are shown? <input id="q11a" size="5"/></p>
+        <p><b>(b)</b> How many more dogs than hamsters? <input id="q11b" size="5"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q12 SPINNER -->
+  <section id="q12" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q12. Probability — Spinner (unequal sectors) <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q12res" class="score"></span></div></div>
+      <div class="qbody">
+        <div class="helper">A spinner is divided into <b>12 equal sectors</b>: <b>5 red</b>, <b>4 blue</b>, <b>2 green</b>, <b>1 orange</b>. Each spin is equally likely.</div>
+        <div class="svgwrap">
+          <svg viewBox="0 0 320 220" width="320" height="220">
+            <g transform="translate(110,110)">
+              <foreignObject x="-95" y="-95" width="190" height="190">
+                <div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:190px;border-radius:50%;
+                  background:conic-gradient(
+                    #ef4444 0deg 150deg,
+                    #3b82f6 150deg 270deg,
+                    #22c55e 270deg 330deg,
+                    #f59e0b 330deg 360deg
+                  ); border:2px solid #111;">
+                </div>
+              </foreignObject>
+              <g stroke="#111" stroke-width="1.2">
+                <line x1="0" y1="0" x2="0" y2="-90"/>
+                <line x1="0" y1="0" x2="45" y2="-78"/>
+                <line x1="0" y1="0" x2="78" y2="-45"/>
+                <line x1="0" y1="0" x2="90" y2="0"/>
+                <line x1="0" y1="0" x2="78" y2="45"/>
+                <line x1="0" y1="0" x2="45" y2="78"/>
+                <line x1="0" y1="0" x2="0" y2="90"/>
+                <line x1="0" y1="0" x2="-45" y2="78"/>
+                <line x1="0" y1="0" x2="-78" y2="45"/>
+                <line x1="0" y1="0" x2="-90" y2="0"/>
+                <line x1="0" y1="0" x2="-78" y2="-45"/>
+                <line x1="0" y1="0" x2="-45" y2="-78"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <p><b>(a)</b> P(red) = <span class="frac"><input id="q12a_n" inputmode="numeric"/><span class="bar"></span><input id="q12a_d" inputmode="numeric"/></span></p>
+        <p><b>(b)</b> P(not blue) = <span class="frac"><input id="q12b_n" inputmode="numeric"/><span class="bar"></span><input id="q12b_d" inputmode="numeric"/></span></p>
+        <p><b>(c)</b> Out of 60 spins, how many reds would you expect? <input id="q12c" size="6"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q13 AVERAGES (data updated: unique mode, integer median & mean) -->
+  <section id="q13" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q13. Statistics — Averages of 8 numbers <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q13res" class="score"></span></div></div>
+      <div class="qbody">
+        <p>The eight test scores are: <b>6, 9, 7, 5, 8, 7, 7, 7</b>.</p>
+        <p><b>(a)</b> Mode = <input id="q13a" size="4"/> &nbsp; <b>(b)</b> Median = <input id="q13b" size="4"/></p>
+        <p><b>(c)</b> Mean = <input id="q13c" size="6"/> (enter as an integer) &nbsp; <b>(d)</b> Range = <input id="q13d" size="4"/></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q14 PRODUCT OF PRIME FACTORS (×, ², ³ buttons) -->
+  <section id="q14" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q14. Number — Write 84 as a product of prime factors (leave in index form) <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q14res" class="score"></span></div></div>
+      <div class="qbody">
+        <p>84 = <input id="q14a" size="28"/>
+          <button onclick="insertAt('q14a','×')">×</button>
+          <button onclick="insertAt('q14a','²')">²</button>
+          <button onclick="insertAt('q14a','³')">³</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q15 STANDARD FORM (larger spacing + adjustable n-box position via CSS var) -->
+  <section id="q15" class="page" role="tabpanel">
+    <div class="qpanel">
+      <div class="qhead"><div class="flex"><h3>Q15. Number — Standard form (3 parts) <span class="marktag">[4 marks]</span></h3></div><div class="align-right"><span id="q15res" class="score"></span></div></div>
+      <div class="qbody">
+        <p><b>(a)</b> Write <b>4 500 000</b> in standard form.</p>
+        <div class="stdform">=
+          <input id="q15a_a" type="text" placeholder="A"/>
+          <span class="ten">× 10</span>
+          <!-- Q15 POSITION TWEAK: exponent box ‘n’. Change --exp-left at :root to move this left/right -->
+          <span class="expbox"><span class="phantom">00</span><input id="q15a_n" type="text" placeholder="n" aria-label="exponent"></span>
+        </div>
+
+        <p class="q15gap"><b>(b)</b> Write 
+          <math display="inline"><mn>3.2</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math>
+          as an ordinary number. → <input id="q15b" size="10"/></p>
+
+        <p class="q15gap"><b>(c)</b> Evaluate 
+          <math display="inline">
+            <mfrac>
+              <mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup><mo>×</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mn>2</mn></msup></mrow>
+              <mrow><mn>9</mn><mo>×</mo><msup><mn>10</mn><mn>3</mn></msup></mrow>
+            </mfrac>
+          </math>
+          . Give your answer in standard form:
+          <div class="stdform">=
+            <input id="q15c_a" type="text" placeholder="A"/>
+            <span class="ten">× 10</span>
+            <!-- Q15 POSITION TWEAK: exponent box ‘n’. Change --exp-left at :root -->
+            <span class="expbox"><span class="phantom">00</span><input id="q15c_n" type="text" placeholder="n"></span>
+          </div>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="page" role="tabpanel">
+    <h2>Results</h2>
+    <div class="grid cols-2">
+      <div>
+        <h3>Your score</h3>
+        <p>Student number: <span id="studentDisplay" class="score">—</span></p>
+        <p><span id="totalscore" class="score">0</span> / 60</p>
+        <p>Indicative grade: <span id="grade" class="score">—</span></p>
+      </div>
+      <div>
+        <h3>Actions</h3>
+        <div class="actions">
+          <button id="markAllBtn" class="primary" onclick="mark_all()">Mark all questions</button>
+        </div>
+      </div>
+    </div>
+
+    <h3>Question breakdown</h3>
+    <table>
+      <thead><tr><th>Question</th><th>Marks</th></tr></thead>
+      <tbody id="breakdownBody"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<!-- =================== STUDENT NUMBER MODAL =================== -->
+<div id="studentModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+  <div class="panel">
+    <h3 id="studentModalTitle">Enter your student number</h3>
+    <p class="muted">This will be saved on this device only.</p>
+    <div class="row">
+      <input id="studentNumberInput" type="text" placeholder="e.g. 123456" autocomplete="off" />
+      <button class="primary" onclick="saveStudentNumber()">Start</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Tabs ----------
+  const tabs=[...document.querySelectorAll('#tabbar button')];
+  const pages=[...document.querySelectorAll('section.page')];
+  tabs.forEach(b=>b.addEventListener('click',()=>{
+    tabs.forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    const id=b.dataset.target; pages.forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active'); localStorage.setItem('currentTab',id);
+  }));
+  const last=localStorage.getItem('currentTab');
+  if(last && document.getElementById(last)){
+    tabs.forEach(x=>x.classList.remove('active')); pages.forEach(p=>p.classList.remove('active'));
+    document.querySelector(`#tabbar button[data-target="${last}"]`).classList.add('active');
+    document.getElementById(last).classList.add('active');
+  }
+
+  // ---------- Student number modal (REQUIRED before starting) ----------
+  const modal = document.getElementById('studentModal');
+  const studentInput = document.getElementById('studentNumberInput');
+  function showStudentModal(){ modal.style.display='flex'; setTimeout(()=>studentInput.focus(),10); }
+  function hideStudentModal(){ modal.style.display='none'; }
+  function updateStudentDisplay(){
+    const sd=document.getElementById('studentDisplay');
+    if(sd) sd.textContent = localStorage.getItem('student_number') || '—';
+  }
+  function saveStudentNumber(){
+    const v=(studentInput.value||'').trim();
+    if(!v){ studentInput.focus(); return; }
+    localStorage.setItem('student_number', v);
+    hideStudentModal();
+    updateStudentDisplay();
+  }
+  // Always require entry on load
+  showStudentModal();
+  studentInput.addEventListener('keydown', e=>{ if(e.key==='Enter') saveStudentNumber(); });
+  updateStudentDisplay();
+
+  // ---------- Helpers ----------
+  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+  const simpFrac=(n,d)=>{if(!isFinite(n)||!isFinite(d)||d==0) return [NaN,NaN];let g=gcd(n,d);if(d<0){n=-n;d=-d}return [n/g,d/g]}
+  const eqFrac=(n1,d1,n2,d2)=>{let a=simpFrac(n1,d1),b=simpFrac(n2,d2);return a[0]===b[0] && a[1]===b[1]}
+  const tol=(a,b,e=0.6)=>Math.abs(parseFloat(a)-parseFloat(b))<=e
+  const asNum = v => parseFloat(String(v).replace(/[^\-0-9.]/g,'').trim());
+  const setRes=(id,got,out)=>{const el=document.getElementById(id); if(!el) return; el.textContent=` ${got} / ${out}`; el.className="score " + (got===out?"result ok":(got===0?"result no":""));}
+
+  // drag-sort helper
+  function initDragSort(id){
+    const list=document.getElementById(id);
+    let dragEl=null;
+    list.querySelectorAll('.fcard').forEach(card=>{
+      card.addEventListener('dragstart',e=>{dragEl=card;card.classList.add('dragging');e.dataTransfer.setData('text/plain','');});
+      card.addEventListener('dragend',()=>{dragEl=null;card.classList.remove('dragging');});
+    });
+    list.addEventListener('dragover',e=>{
+      e.preventDefault();
+      const after=getDragAfter(list,e.clientX);
+      const dragging=list.querySelector('.fcard.dragging');
+      if(!dragging) return;
+      if(after==null) list.appendChild(dragging); else list.insertBefore(dragging,after);
+    });
+    function getDragAfter(container,x){
+      const els=[...container.querySelectorAll('.fcard:not(.dragging)')];
+      return els.reduce((closest,child)=>{
+        const box=child.getBoundingClientRect(); const offset=x-(box.left+box.width/2);
+        return (offset<0 && offset>closest.offset)?{offset,element:child}:closest;
+      },{offset:-Infinity,element:null}).element;
+    }
+  }
+  function q1c_order(){return [...document.querySelectorAll('#q1c_list .fcard')].map(el=>el.dataset.frac).join(',');}
+  initDragSort('q1c_list');
+
+  // ---------- Marking: Q1 ----------
+  function mark_q1(){
+    let m=0;
+    if(asNum(q1a.value)===60) m++;
+    // Part (b): ONLY award if exactly 3/5 (not just equivalent)
+    const n=asNum(q1b_n.value), d=asNum(q1b_d.value);
+    if(n===3 && d===5) m++;
+    const ord = q1c_order();
+    if(ord==='5/8,2/3,3/4') m++;
+    setRes('q1res',m,3); return m;
+  }
+
+  // ---------- Q2 ----------
+  function mark_q2(){
+    let m=0;
+    // (a) must be exactly simplest 5/6 else 0
+    const aN=asNum(q2a_n.value), aD=asNum(q2a_d.value);
+    const aS=simpFrac(aN,aD);
+    if(aS[0]===5 && aS[1]===6 && gcd(aN,aD)===1) m+=2;
+
+    // (b) must be exactly simplest 1/2 else 0
+    const bN=asNum(q2b_n.value), bD=asNum(q2b_d.value);
+    const bS=simpFrac(bN,bD);
+    if(bS[0]===1 && bS[1]===2 && gcd(bN,bD)===1) m+=2;
+
+    // (c) 1/6 = 2 marks; 12/72 OR 6/36 OR 3/18 = 1 mark; anything else 0
+    const cN=asNum(q2c_n.value), cD=asNum(q2c_d.value);
+    const cS=simpFrac(cN,cD);
+    if(cS[0]===1 && cS[1]===6 && gcd(cN,cD)===1) m+=2;
+    else if((cN===12 && cD===72) || (cN===6 && cD===36) || (cN===3 && cD===18)) m+=1;
+
+    if(m>4) m=4; setRes('q2res',m,4); return m;
+  }
+
+  // ---------- Q3 ----------
+  function mark_q3(){
+    let m=0;
+    if(tol(q3a.value,40,0.1)) m+=2; // B gets £40
+    if(tol(q3b.value,9,0.1)) m+=2;  // 15% of A's £60 = £9
+    setRes('q3res',m,4); return m;
+  }
+
+  // ---------- Q4 ----------
+  function mark_q4(){
+    let m=0;
+    if(asNum(q4a.value)===128) m+=2;
+    if(asNum(q4b.value)===240) m+=2;
+    setRes('q4res',m,4); return m;
+  }
+
+  // ---------- Q5 midpoint interactive ----------
+  const s5=document.getElementById('q5svg'); const dot5=document.getElementById('q5dot');
+  let drag=false;
+  s5.addEventListener('mousedown',e=>{ if(e.target===dot5){drag=true; dot5.style.cursor='grabbing';}});
+  s5.addEventListener('mousemove',e=>{
+    if(!drag) return; const p=svgPt(s5,e); dot5.setAttribute('cx',p.x); dot5.setAttribute('cy',p.y);
+  });
+  ['mouseup','mouseleave'].forEach(ev=>s5.addEventListener(ev,()=>{drag=false; dot5.style.cursor='grab';}));
+  function svgPt(svg,evt){const pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse());}
+  function mark_q5(){
+    let m=0; const mx=asNum(q5x.value), my=asNum(q5y.value);
+    if(mx===-2 && my===3) m+=3; // method + correct midpoint
+    // award 1 mark for placing midpoint close to (-2,3)
+    const gx = parseFloat(dot5.getAttribute('cx'))/20, gy = -parseFloat(dot5.getAttribute('cy'))/20;
+    if(Math.hypot(gx-(-2),gy-3)<=0.6) m+=1;
+    setRes('q5res',m,4); return m;
+  }
+
+  // ---------- Q6 reflection (line x = k) ----------
+  const s6=document.getElementById('q6svg'), mTop=document.getElementById('mTop'), mBot=document.getElementById('mBot'), mirror=document.getElementById('mirror');
+  let drag6=false, dragDot=null;
+  function setMirrorX(x){mirror.setAttribute('x1',x); mirror.setAttribute('x2',x); mTop.setAttribute('cx',x); mBot.setAttribute('cx',x);}
+  [mTop,mBot].forEach(el=>el.addEventListener('mousedown',()=>{drag6=true;}));
+  s6.addEventListener('mousemove',e=>{
+    const p=svgPt(s6,e);
+    if(drag6){ setMirrorX(Math.max(-120,Math.min(120, p.x))); }
+    if(dragDot){
+      const gx=Math.round(p.x/20)*20, gy=Math.round(p.y/20)*20;
+      // Allow placement on ALL grid points including edges: clamp to [-140, 140]
+      dragDot.setAttribute('cx', Math.max(-140,Math.min(140,gx)));
+      dragDot.setAttribute('cy', Math.max(-140,Math.min(140,gy)));
+    }
+  });
+  ['mouseup','mouseleave'].forEach(ev=>s6.addEventListener(ev,()=>{drag6=false; dragDot=null;}));
+  document.querySelectorAll('#helpers .helperdot').forEach(d=>{
+    d.addEventListener('mousedown',()=>{dragDot=d;});
+  });
+
+  function parsePair(s){ if(!s) return null; const m=s.replace(/[()\s]/g,'').split(','); const x=parseFloat(m[0]),y=parseFloat(m[1]); if(isNaN(x)||isNaN(y)) return null; return [x,y];}
+  function closePt(a,b,eps=0.2){return Math.abs(a[0]-b[0])<=eps && Math.abs(a[1]-b[1])<=eps;}
+
+  function mark_q6(){
+    // Correct reflected coordinates (any order): (3,1), (5,4), (7,1)
+    // Text boxes: 1 mark per correct coordinate (max 3).
+    // Grey dots: all 3 correct → +2 marks; exactly 2 correct → +1 mark.
+    let m=0;
+    const target = [[3,1],[5,4],[7,1]];
+
+    // Typed coordinates (any order; brackets optional)
+    const p1 = parsePair(q6a.value), p2 = parsePair(q6b.value), p3 = parsePair(q6c.value);
+    const setTyped=[p1,p2,p3].filter(Boolean);
+    let typedHits=0; target.forEach(t=>{ if(setTyped.some(g=>closePt(g,t))) typedHits++;});
+    m += Math.min(3, typedHits); // 1 mark each, up to 3
+
+    // Grey helper dots scoring
+    let dotHits=0;
+    document.querySelectorAll('#helpers .helperdot').forEach(dot=>{
+      const x=parseFloat(dot.getAttribute('cx'))/20, y=-parseFloat(dot.getAttribute('cy'))/20;
+      if(target.some(t=>Math.hypot(x-t[0],y-t[1])<=0.35)) dotHits++;
+    });
+    if(dotHits>=3) m+=2;
+    else if(dotHits>=2) m+=1;
+
+    if(m>5) m=5;
+    setRes('q6res',m,5); return m;
+  }
+
+  // ---------- Q7 ----------
+  function mark_q7(){
+    let m=0;
+    const a=q7a.value.replace(/\s/g,'').toLowerCase();
+    if(a==='7y+6' || a==='6+7y') m++;
+    if(tol(q7b.value,16,0.1)) m+=2; // 2*3 - 5*(-2) = 6+10 = 16
+    setRes('q7res',m,3); return m;
+  }
+
+  // ---------- Q8 (x=6) ----------
+  function mark_q8(){
+    let m=0; if(asNum(q8a.value)===6) m=4; setRes('q8res',m,4); return m;
+  }
+
+  // ---------- Q9 ----------
+  function mark_q9(){
+    let m=0;
+    const p=q9a.value.replace(/\s/g,'');
+    if(p==='4x+16'||p==='16+4x') m+=1;
+    const a=q9b.value.replace(/\s/g,'');
+    if(a==='10x+15') m+=1;
+    if(tol(q9c.value,12,0.01)) m+=2; // x
+    setRes('q9res',m,4); return m;
+  }
+
+  // ---------- Q10 ----------
+  function mark_q10(){
+    let m=0;
+    // (a) Alex → 1 mark
+    if(q10a.value==='Alex') m+=1;
+    // (b) 36 miles → 30 km (accept 29–31) → 2 marks
+    const km=asNum(q10b.value);
+    if(km>=29 && km<=31) m+=2;
+    // (c) 16 km → 20 miles (accept 19–21) → 2 marks
+    const mi=asNum(q10c.value);
+    if(mi>=19 && mi<=21) m+=2;
+
+    setRes('q10res',m,5); return m;
+  }
+
+  // ---------- Q11 ----------
+  function mark_q11(){
+    let m=0;
+    if(asNum(q11a.value)===9) m+=2;
+    if(asNum(q11b.value)===7) m+=2;
+    setRes('q11res',m,4); return m;
+  }
+
+  // ---------- Q12 ----------
+  function mark_q12(){
+    let m=0;
+    const a=[asNum(q12a_n.value),asNum(q12a_d.value)];
+    if(eqFrac(a[0],a[1],5,12)) m+=1;
+    const b=[asNum(q12b_n.value),asNum(q12b_d.value)];
+    if(eqFrac(b[0],b[1],8,12) || eqFrac(b[0],b[1],2,3)) m+=1;
+    if(asNum(q12c.value)===25) m+=2;
+    setRes('q12res',m,4); return m;
+  }
+
+  // ---------- Q13 (mode=7, median=7, mean=7, range=4) ----------
+  function mark_q13(){
+    let m=0;
+    if(String(q13a.value).trim()==='7') m++;
+    if(tol(q13b.value,7,0.01)) m++;
+    if(tol(q13c.value,7,0.01)) m++;
+    if(asNum(q13d.value)===4) m++;
+    setRes('q13res',m,4); return m;
+  }
+
+  // ---------- Q14 (84 = 2² × 3 × 7 rules) ----------
+  function insertAt(id,ch){
+    const el=document.getElementById(id);
+    const s=el.selectionStart??el.value.length, e=el.selectionEnd??el.value.length;
+    el.value=el.value.slice(0,s)+ch+el.value.slice(e); el.focus(); el.selectionStart=el.selectionEnd=s+ch.length;
+  }
+  function mark_q14(){
+    let m=0;
+    const raw = q14a.value.replace(/\s/g,'').toLowerCase();
+    // normalise × or letter x to '*'
+    const norm = raw.replace(/[×x]/g,'*');
+    const tokens = norm.split('*').filter(Boolean);
+
+    // Count tokens
+    let c2=0, c22=0, c3=0, c7=0, other=0;
+    tokens.forEach(t=>{
+      if(t==='3') c3++;
+      else if(t==='7') c7++;
+      else if(t==='2') c2++;
+      else if(t==='2^2' || t==='2²') c22++;
+      else other++;
+    });
+
+    // Full-correct (index form): exactly one 2² (or 2^2), one 3, one 7, nothing else
+    const correctIndexed = (c22===1 && c3===1 && c7===1 && c2===0 && other===0 && tokens.length===3);
+    // Repeated factors variant: exactly 2,2,3,7 (any order), nothing else
+    const correctRepeated = (c22===0 && c2===2 && c3===1 && c7===1 && other===0 && tokens.length===4);
+    // Partial structure worth 1 mark: exactly three tokens with 2 (or 2^2) and 3 and 7, but not matching full-correct/repeated
+    const partialThree = (tokens.length===3 && other===0 && ((c22===1 && c3===1 && c7===1) || (c2===1 && c3===1 && c7===1))) && !correctIndexed;
+
+    if(correctIndexed) m=4;
+    else if(correctRepeated) m=3;
+    else if(partialThree) m=1;
+
+    setRes('q14res',m,4); return m;
+  }
+
+  // ---------- Q15 (A:1 mark, B:1 mark, C:2 marks with 1-mark FT for 1.8×10^7) ----------
+  function mark_q15(){
+    let m=0;
+    // (a) 4.5 × 10^6  → 1 mark
+    if(tol(q15a_a.value,4.5,0.001) && String(q15a_n.value).trim()==='6') m+=1;
+    // (b) 0.0032 → 1 mark
+    if(q15b.value.replace(/^0+/, '0')==='0.0032') m+=1;
+    // (c) Correct: 2 × 10^3 → 2 marks; FT: 1.8 × 10^7 → 1 mark
+    const cA = parseFloat(q15c_a.value);
+    const cN = String(q15c_n.value).trim();
+    if(tol(cA,2,0.001) && cN==='3') m+=2;
+    else if(tol(cA,1.8,0.001) && cN==='7') m+=1;
+    setRes('q15res',m,4); return m;
+  }
+
+  // ---------- Mark all & grade ----------
+  const qMax=[3,4,4,4,4,5,3,4,4,5,4,4,4,4,4];
+  const qTopics=[
+    'Fractions to percent & simplify',
+    'Simplest-form fraction arithmetic',
+    'Ratio share',
+    'Angle facts',
+    'Midpoint on a grid',
+    'Reflect triangle (about x = 1)',
+    'Simplify & substitute',
+    'Solve linear equation',
+    'Rectangle algebra',
+    'Conversion graph (km↔miles)',
+    'Pictogram interpretation',
+    'Spinner probability',
+    'Averages of 8 numbers',
+    'Prime factors of 84',
+    'Standard form'
+  ];
+  function grade_from(raw){
+    if(raw>=34) return "5";
+    if(raw>=27) return "4";
+    if(raw>=20) return "3";
+    if(raw>=13) return "2";
+    if(raw>=6) return "1";
+    return "U";
+  }
+  function colourClass(score, max){
+    // 3-mark: 1→red, 2→orange, 3→green (0→red)
+    // 4-mark: 0–2→red, 3→orange, 4→green
+    // 5-mark: 0–2→red, 3→orange, 4–5→green
+    if(max===3){
+      if(score>=3) return 'mark-green';
+      if(score===2) return 'mark-orange';
+      return 'mark-red';
+    }else if(max===4){
+      if(score===4) return 'mark-green';
+      if(score===3) return 'mark-orange';
+      return 'mark-red';
+    }else if(max===5){
+      if(score>=4) return 'mark-green';
+      if(score===3) return 'mark-orange';
+      return 'mark-red';
+    }
+    return '';
+  }
+  function renderBreakdown(scores){
+    const body=document.getElementById('breakdownBody'); body.innerHTML='';
+    scores.forEach((m,i)=>{
+      const tr=document.createElement('tr');
+
+      const th=document.createElement('th');
+      th.textContent=`Q${i+1} — ${qTopics[i]}`;
+
+      const td=document.createElement('td');
+      td.textContent=`${m} / ${qMax[i]}`;
+      td.classList.add('markcell', colourClass(m, qMax[i]));
+
+      tr.appendChild(th); tr.appendChild(td); body.appendChild(tr);
+    });
+  }
+  function mark_all(){
+    const scores=[
+      mark_q1(),mark_q2(),mark_q3(),mark_q4(),mark_q5(),
+      mark_q6(),mark_q7(),mark_q8(),mark_q9(),mark_q10(),
+      mark_q11(),mark_q12(),mark_q13(),mark_q14(),mark_q15()
+    ];
+    const total=scores.reduce((a,b)=>a+b,0);
+    document.getElementById('totalscore').textContent=total;
+    document.getElementById('grade').textContent=grade_from(total);
+    renderBreakdown(scores);
+
+    // After marking, lock all answers (students cannot edit)
+    document.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);
+    // Disable special interactive SVGs
+    const s5=document.getElementById('q5svg'); if(s5) s5.style.pointerEvents='none';
+    const s6=document.getElementById('q6svg'); if(s6) s6.style.pointerEvents='none';
+    // Disable the mark button to prevent re-marking
+    const btn=document.getElementById('markAllBtn'); if(btn){ btn.disabled=true; btn.textContent='Marked'; }
+
+    // Ensure student number visible on results
+    updateStudentDisplay();
+
+    // Show Results tab
+    document.querySelector('#tabbar button[data-target="results"]').click();
+    return total;
+  }
+</script>
+</body>
+</html>
